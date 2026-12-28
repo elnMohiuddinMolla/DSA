@@ -1,0 +1,813 @@
+============================================================
+                          CSE-3113
+          MICROPROCESSOR AND ASSEMBLY LANGUAGE LAB
+                   20 Questions and Codes
+============================================================
+
+
+CONTENTS
+
+A. INPUT / OUTPUT
+    Q1   Read a character and display it
+    Q2   Input port to output port
+    Q3   Display a string
+
+B. TWO DIGIT CALCULATION
+    Q4   Summation
+    Q5   Multiplication
+    Q6   Subtraction
+    Q7   Division
+
+C. LETTER CONVERSION
+    Q8   Upper case to lower case
+    Q9   Lower case to upper case
+
+D. COMPARE
+    Q10  Smallest of two
+    Q11  Biggest of two
+
+E. LOOP (1 TO 10)
+    Q12  Sum of all numbers
+    Q13  Sum of odd numbers
+    Q14  Sum of even numbers
+
+F. ARITHMETIC WITH FLAGS
+    Q15  Add two 16 bit numbers
+    Q16  Subtract two 16 bit numbers
+    Q17  Multiply two numbers
+    Q18  Divide two numbers
+
+G. LOGICAL AND SHIFT
+    Q19  AND, OR, XOR, NOT
+    Q20  Shift operations
+
+
+
+============================================================
+A. INPUT / OUTPUT
+============================================================
+
+Q1.  Read a character from the keyboard and display it on
+     the screen using interrupt 21H.
+------------------------------------------------------------
+
+data segment
+    pkey db "press any key...$"
+ends
+
+stack segment
+    dw 128 dup(0)
+ends
+
+code segment
+start:
+    mov ax, data
+    mov ds, ax
+    mov es, ax
+
+    mov ah, 1
+    int 21h            ; keyboard to AL
+    mov dl, al
+    mov ah, 2
+    int 21h            ; DL to screen
+
+    mov ax, 4c00h      ; exit
+    int 21h
+ends
+end start
+
+
+
+Q2.  Take input from an input port and send the data to an
+     output port.
+------------------------------------------------------------
+
+data segment
+    pkey db "press any key...$"
+ends
+
+stack segment
+    dw 128 dup(0)
+ends
+
+code segment
+start:
+    mov ax, data
+    mov ds, ax
+    mov es, ax
+
+    mov ah, 1
+    int 21h            ; keyboard to AL
+    mov dl, al
+    mov ah, 2
+    int 21h            ; DL to monitor
+
+    mov ax, 4c00h      ; exit
+    int 21h
+ends
+end start
+
+
+
+Q3.  Display a string terminated by a $ sign using INT 21H
+     function 09H.
+------------------------------------------------------------
+
+data segment
+    msg db "Hello World$"
+ends
+
+stack segment
+    dw 128 dup(0)
+ends
+
+code segment
+start:
+    mov ax, data
+    mov ds, ax
+    mov es, ax
+
+    lea dx, msg        ; address of string
+    mov ah, 9
+    int 21h            ; print string
+
+    mov ax, 4c00h      ; exit
+    int 21h
+ends
+end start
+
+
+
+============================================================
+B. TWO DIGIT CALCULATION
+============================================================
+
+Q4.  Write a program for summation of two digits.
+------------------------------------------------------------
+
+data segment
+    pkey db "press any key...$"
+ends
+
+stack segment
+    dw 128 dup(0)
+ends
+
+code segment
+start:
+    mov ax, data
+    mov ds, ax
+    mov es, ax
+
+    mov ah, 1
+    int 21h            ; first input
+    sub al, 30h        ; ASCII to number
+    mov bl, al
+    int 21h            ; second input
+    sub al, 30h
+
+    add al, bl         ; sum
+    mov ah, 0
+    aam                ; split two digits
+    add ax, 3030h      ; convert to ASCII
+    mov bx, ax
+
+    mov ah, 2
+    mov dl, '='
+    int 21h
+    mov dl, bh
+    int 21h            ; print first digit
+    mov dl, bl
+    int 21h            ; print second digit
+
+    mov ax, 4c00h      ; exit
+    int 21h
+ends
+end start
+
+
+
+Q5.  Write a program for multiplication of two digits.
+------------------------------------------------------------
+
+data segment
+    pkey db "press any key...$"
+ends
+
+stack segment
+    dw 128 dup(0)
+ends
+
+code segment
+start:
+    mov ax, data
+    mov ds, ax
+    mov es, ax
+
+    mov ah, 1
+    int 21h            ; first input
+    sub al, 30h        ; ASCII to number
+    mov bl, al
+    int 21h            ; second input
+    sub al, 30h
+
+    mul bl             ; AX = AL x BL
+    aam                ; split two digits
+    add ax, 3030h      ; convert to ASCII
+    mov bx, ax
+
+    mov ah, 2
+    mov dl, '='
+    int 21h
+    mov dl, bh
+    int 21h            ; print first digit
+    mov dl, bl
+    int 21h            ; print second digit
+
+    mov ax, 4c00h      ; exit
+    int 21h
+ends
+end start
+
+
+
+Q6.  Write a program for subtraction of two digits.
+------------------------------------------------------------
+
+data segment
+    pkey db "press any key...$"
+ends
+
+stack segment
+    dw 128 dup(0)
+ends
+
+code segment
+start:
+    mov ax, data
+    mov ds, ax
+    mov es, ax
+
+    mov ah, 1
+    int 21h            ; first input
+    sub al, 30h        ; ASCII to number
+    mov bl, al
+    int 21h            ; second input
+    sub al, 30h
+
+    sub bl, al         ; first - second
+    add bl, 30h        ; convert to ASCII
+
+    mov ah, 2
+    mov dl, '='
+    int 21h
+    mov dl, bl
+    int 21h            ; print answer
+
+    mov ax, 4c00h      ; exit
+    int 21h
+ends
+end start
+
+
+
+Q7.  Write a program for division of two digits.
+------------------------------------------------------------
+
+data segment
+    pkey db "press any key...$"
+ends
+
+stack segment
+    dw 128 dup(0)
+ends
+
+code segment
+start:
+    mov ax, data
+    mov ds, ax
+    mov es, ax
+
+    mov ah, 1
+    int 21h            ; first input
+    sub al, 30h        ; ASCII to number
+    mov bl, al
+    int 21h            ; second input
+    sub al, 30h
+
+    mov cl, al         ; divisor
+    mov al, bl         ; dividend
+    mov ah, 0
+    div cl             ; AL quot, AH rem
+    add ax, 3030h      ; convert to ASCII
+    mov bx, ax
+
+    mov ah, 2
+    mov dl, '='
+    int 21h
+    mov dl, bl
+    int 21h            ; print quotient
+    mov dl, ' '
+    int 21h
+    mov dl, bh
+    int 21h            ; print remainder
+
+    mov ax, 4c00h      ; exit
+    int 21h
+ends
+end start
+
+
+
+============================================================
+C. LETTER CONVERSION
+============================================================
+
+Q8.  Convert an upper case letter to a lower case letter.
+------------------------------------------------------------
+
+data segment
+    pkey db "press any key...$"
+ends
+
+stack segment
+    dw 128 dup(0)
+ends
+
+code segment
+start:
+    mov ax, data
+    mov ds, ax
+    mov es, ax
+
+    mov ah, 1
+    int 21h            ; capital letter
+    add al, 20h        ; make it small
+    mov dl, al
+    mov ah, 2
+    int 21h            ; print
+
+    mov ax, 4c00h      ; exit
+    int 21h
+ends
+end start
+
+
+
+Q9.  Convert a lower case letter to an upper case letter.
+------------------------------------------------------------
+
+data segment
+    pkey db "press any key...$"
+ends
+
+stack segment
+    dw 128 dup(0)
+ends
+
+code segment
+start:
+    mov ax, data
+    mov ds, ax
+    mov es, ax
+
+    mov ah, 1
+    int 21h            ; small letter
+    sub al, 20h        ; make it capital
+    mov dl, al
+    mov ah, 2
+    int 21h            ; print
+
+    mov ax, 4c00h      ; exit
+    int 21h
+ends
+end start
+
+
+
+============================================================
+D. COMPARE
+============================================================
+
+Q10. Find the smallest from two numbers/characters.
+------------------------------------------------------------
+
+data segment
+    pkey db "press any key...$"
+ends
+
+stack segment
+    dw 128 dup(0)
+ends
+
+code segment
+start:
+    mov ax, data
+    mov ds, ax
+    mov es, ax
+
+    mov ah, 1
+    int 21h            ; first input
+    mov bl, al
+    int 21h            ; second input
+
+    cmp bl, al         ; compare
+    jb l1              ; BL is smaller
+    mov bl, al
+
+l1: mov ah, 2
+    mov dl, '='
+    int 21h
+    mov dl, bl
+    int 21h            ; print answer
+
+    mov ax, 4c00h      ; exit
+    int 21h
+ends
+end start
+
+
+
+Q11. Find the biggest from two numbers/characters.
+------------------------------------------------------------
+
+data segment
+    pkey db "press any key...$"
+ends
+
+stack segment
+    dw 128 dup(0)
+ends
+
+code segment
+start:
+    mov ax, data
+    mov ds, ax
+    mov es, ax
+
+    mov ah, 1
+    int 21h            ; first input
+    mov bl, al
+    int 21h            ; second input
+
+    cmp bl, al         ; compare
+    ja l1              ; BL is bigger
+    mov bl, al
+
+l1: mov ah, 2
+    mov dl, '='
+    int 21h
+    mov dl, bl
+    int 21h            ; print answer
+
+    mov ax, 4c00h      ; exit
+    int 21h
+ends
+end start
+
+
+
+============================================================
+E. LOOP (1 TO 10)
+============================================================
+
+Q12. Add all numbers from 1 to 10 and display result with
+     status flags.
+------------------------------------------------------------
+
+data segment
+    pkey db "press any key...$"
+ends
+
+stack segment
+    dw 128 dup(0)
+ends
+
+code segment
+start:
+    mov ax, data
+    mov ds, ax
+    mov es, ax
+
+    mov al, 0          ; sum
+    mov bl, 1          ; first number
+    mov cx, 10         ; loop counter
+l1: add al, bl
+    inc bl             ; next number
+    loop l1
+
+    aam                ; split two digits
+    add ax, 3030h      ; convert to ASCII
+    mov bx, ax
+    mov dl, bh
+    mov ah, 2
+    int 21h            ; print first digit
+    mov dl, bl
+    int 21h            ; print second digit
+
+    mov ax, 4c00h      ; exit
+    int 21h
+ends
+end start
+
+
+
+Q13. Add all odd numbers from 1 to 10 and display result
+     with status flags.
+------------------------------------------------------------
+
+data segment
+    pkey db "press any key...$"
+ends
+
+stack segment
+    dw 128 dup(0)
+ends
+
+code segment
+start:
+    mov ax, data
+    mov ds, ax
+    mov es, ax
+
+    mov al, 0          ; sum
+    mov bl, 1          ; first number
+    mov cx, 5          ; loop counter
+l1: add al, bl
+    add bl, 2          ; next odd number
+    loop l1
+
+    aam                ; split two digits
+    add ax, 3030h      ; convert to ASCII
+    mov bx, ax
+    mov dl, bh
+    mov ah, 2
+    int 21h            ; print first digit
+    mov dl, bl
+    int 21h            ; print second digit
+
+    mov ax, 4c00h      ; exit
+    int 21h
+ends
+end start
+
+
+
+Q14. Add all even numbers from 1 to 10 and display result
+     with status flags.
+------------------------------------------------------------
+
+data segment
+    pkey db "press any key...$"
+ends
+
+stack segment
+    dw 128 dup(0)
+ends
+
+code segment
+start:
+    mov ax, data
+    mov ds, ax
+    mov es, ax
+
+    mov al, 0          ; sum
+    mov bl, 2          ; first number
+    mov cx, 5          ; loop counter
+l1: add al, bl
+    add bl, 2          ; next even number
+    loop l1
+
+    aam                ; split two digits
+    add ax, 3030h      ; convert to ASCII
+    mov bx, ax
+    mov dl, bh
+    mov ah, 2
+    int 21h            ; print first digit
+    mov dl, bl
+    int 21h            ; print second digit
+
+    mov ax, 4c00h      ; exit
+    int 21h
+ends
+end start
+
+
+
+============================================================
+F. ARITHMETIC WITH FLAGS
+============================================================
+
+Q15. Add two 16 bit numbers using different addressing mode
+     and show result with status flags.
+------------------------------------------------------------
+
+data segment
+    n1 dw 1234h
+    n2 dw 1111h
+ends
+
+stack segment
+    dw 128 dup(0)
+ends
+
+code segment
+start:
+    mov ax, data
+    mov ds, ax
+    mov es, ax
+
+    mov ax, 1234h
+    add ax, 1111h      ; immediate
+
+    mov ax, 1234h
+    mov bx, 1111h
+    add ax, bx         ; register
+
+    mov ax, n1
+    add ax, n2         ; direct
+
+    mov ax, n1
+    lea si, n2
+    add ax, [si]       ; register indirect
+
+    mov ax, 4c00h      ; exit
+    int 21h
+ends
+end start
+
+
+
+Q16. Subtract two 16 bit numbers using different addressing
+     mode and show result with status flags.
+------------------------------------------------------------
+
+data segment
+    n1 dw 1234h
+    n2 dw 1111h
+ends
+
+stack segment
+    dw 128 dup(0)
+ends
+
+code segment
+start:
+    mov ax, data
+    mov ds, ax
+    mov es, ax
+
+    mov ax, 1234h
+    sub ax, 1111h      ; immediate
+
+    mov ax, 1234h
+    mov bx, 1111h
+    sub ax, bx         ; register
+
+    mov ax, n1
+    sub ax, n2         ; direct
+
+    mov ax, n1
+    lea si, n2
+    sub ax, [si]       ; register indirect
+
+    mov ax, 4c00h      ; exit
+    int 21h
+ends
+end start
+
+
+
+Q17. Multiply two numbers and show result with status flags.
+------------------------------------------------------------
+
+data segment
+    pkey db "press any key...$"
+ends
+
+stack segment
+    dw 128 dup(0)
+ends
+
+code segment
+start:
+    mov ax, data
+    mov ds, ax
+    mov es, ax
+
+    mov al, 25h
+    mov bl, 17h
+    mul bl             ; AX = AL x BL
+
+    mov ax, 4c00h      ; exit
+    int 21h
+ends
+end start
+
+
+
+Q18. Perform division of two numbers and show result with
+     status flags.
+------------------------------------------------------------
+
+data segment
+    pkey db "press any key...$"
+ends
+
+stack segment
+    dw 128 dup(0)
+ends
+
+code segment
+start:
+    mov ax, data
+    mov ds, ax
+    mov es, ax
+
+    mov ax, 25h        ; AH = 0, AL = 25h
+    mov bl, 17h
+    div bl             ; AL quot, AH rem
+
+    mov ax, 4c00h      ; exit
+    int 21h
+ends
+end start
+
+
+
+============================================================
+G. LOGICAL AND SHIFT
+============================================================
+
+Q19. Perform AND/OR/NOT/X-OR operation of two numbers and
+     display result with status flags. (Use different
+     addressing mode)
+------------------------------------------------------------
+
+data segment
+    n1 db 25h
+    n2 db 17h
+ends
+
+stack segment
+    dw 128 dup(0)
+ends
+
+code segment
+start:
+    mov ax, data
+    mov ds, ax
+    mov es, ax
+
+    mov al, 25h
+    and al, 17h        ; immediate
+
+    mov al, 25h
+    mov bl, 17h
+    or al, bl          ; register
+
+    mov al, n1
+    xor al, n2         ; direct
+
+    lea si, n1
+    mov al, [si]       ; register indirect
+    not al
+
+    mov ax, 4c00h      ; exit
+    int 21h
+ends
+end start
+
+
+
+Q20. Perform different shift operation and show the result
+     with status flags.
+------------------------------------------------------------
+
+data segment
+    pkey db "press any key...$"
+ends
+
+stack segment
+    dw 128 dup(0)
+ends
+
+code segment
+start:
+    mov ax, data
+    mov ds, ax
+    mov es, ax
+
+    mov al, 25h
+    shl al, 1          ; shift left
+
+    mov al, 25h
+    shr al, 1          ; shift right
+
+    mov al, 85h
+    sar al, 1          ; keep sign
+
+    mov ax, 4c00h      ; exit
+    int 21h
+ends
+end start
